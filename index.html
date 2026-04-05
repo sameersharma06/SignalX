@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="SignalX — Smart Stock Decision Helper. Get real-time stock data and Buy/Hold/Sell signals." />
+    <title>SignalX — Smart Stock Decision Helper</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles/main.css" />
+</head>
+
+<body>
+
+    <!-- ── Overlay (for favourites panel) ──────────────────── -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ── Navbar ───────────────────────────────────────────── -->
+    <nav class="navbar">
+        <div class="nav-brand" id="navBrand">
+            <span class="brand-icon">⬡</span>
+            <span class="brand-name">SignalX</span>
+        </div>
+        <div class="nav-actions">
+            <button class="nav-btn" id="favBtn">
+                ★ Favourites
+                <span class="fav-badge zero" id="favCount">0</span>
+            </button>
+            <button class="nav-btn theme-btn" id="themeToggle">
+                ◐ Theme
+            </button>
+        </div>
+    </nav>
+
+    <!-- ── Hero ─────────────────────────────────────────────── -->
+    <section class="hero">
+        <div class="hero-tag">Real-time Market Intelligence</div>
+
+        <h1 class="hero-title">
+            Read the <span class="accent">Signal.</span><br />
+            Not the noise.
+        </h1>
+
+        <p class="hero-sub">
+            Search any stock. Get live price data, latest news, and a smart
+            Buy / Hold / Sell signal — all in one place.
+        </p>
+
+        <!-- Search -->
+        <div class="search-wrap">
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input type="text" id="searchInput" placeholder="Search symbol or name... e.g. AAPL, Tesla"
+                    autocomplete="off" spellcheck="false" />
+                <button class="search-submit" id="searchBtn">Analyse →</button>
+            </div>
+            <div class="suggestions hidden" id="suggestions"></div>
+        </div>
+
+        <!-- Quick picks -->
+        <div class="quick-picks">
+            <span class="qp-label">Quick picks:</span>
+            <button class="qp-btn" data-symbol="AAPL">AAPL</button>
+            <button class="qp-btn" data-symbol="TSLA">TSLA</button>
+            <button class="qp-btn" data-symbol="GOOGL">GOOGL</button>
+            <button class="qp-btn" data-symbol="MSFT">MSFT</button>
+            <button class="qp-btn" data-symbol="AMZN">AMZN</button>
+            <button class="qp-btn" data-symbol="NVDA">NVDA</button>
+        </div>
+    </section>
+
+    <!-- ── Main Content ──────────────────────────────────────── -->
+    <main class="main-container">
+
+        <!-- ── Detail View (shown after search) ─────────────────── -->
+        <div class="section hidden" id="detailSection">
+            <div class="detail-wrap">
+
+                <!-- Left: Stock info -->
+                <div class="detail-main">
+                    <div class="detail-symbol" id="detailSymbol">--</div>
+                    <div class="detail-name" id="detailName">--</div>
+                    <div class="detail-price" id="detailPrice">$--</div>
+
+                    <div class="detail-change">
+                        <span class="meta-pill" id="detailChange">-- --</span>
+                        <span class="meta-pill neutral" id="detailVolume">Vol: --</span>
+                    </div>
+
+                    <div class="detail-stats-grid">
+                        <div class="detail-stat">
+                            <div class="detail-stat-label">Open</div>
+                            <div class="detail-stat-value" id="detailOpen">--</div>
+                        </div>
+                        <div class="detail-stat">
+                            <div class="detail-stat-label">Previous Close</div>
+                            <div class="detail-stat-value" id="detailPrevClose">--</div>
+                        </div>
+                        <div class="detail-stat">
+                            <div class="detail-stat-label">Day High</div>
+                            <div class="detail-stat-value" id="detailHigh">--</div>
+                        </div>
+                        <div class="detail-stat">
+                            <div class="detail-stat-label">Day Low</div>
+                            <div class="detail-stat-value" id="detailLow">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Decision panel -->
+                <div class="decision-panel">
+                    <div class="decision-panel-title">⚡ SignalX Decision</div>
+
+                    <div class="decision-big" id="decisionBig">--</div>
+
+                    <div class="decision-reasons" id="decisionReasons">
+                        <!-- Injected by DecisionBadge.js -->
+                    </div>
+
+                    <div style="margin-top: auto; display: flex; gap: 10px;">
+                        <button class="btn btn-ghost" id="detailFavBtn" style="flex:1;">
+                            ☆ Add to Favourites
+                        </button>
+                    </div>
+
+                    <div class="decision-disclaimer">
+                        ⚠️ SignalX signals are for educational purposes only.
+                        This is not financial advice. Always do your own research
+                        before making any investment decisions.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ── Watchlist Section ─────────────────────────────────── -->
+        <div class="section" id="watchlistSection">
+            <div class="section-header">
+                <div class="section-title">
+                    <span class="section-title-icon">📊</span>
+                    Market Watchlist
+                    <span class="section-count" id="watchlistCount"></span>
+                </div>
+
+                <!-- Filters & Sort -->
+                <div class="filters-bar">
+                    <span class="filter-label">Sort:</span>
+                    <select class="sort-select" id="sortSelect">
+                        <option value="default">Default</option>
+                        <option value="price-asc">Price ↑</option>
+                        <option value="price-desc">Price ↓</option>
+                        <option value="change-asc">Change ↑</option>
+                        <option value="change-desc">Change ↓</option>
+                        <option value="symbol-az">Symbol A–Z</option>
+                    </select>
+
+                    <span class="filter-label">Filter:</span>
+                    <button class="btn btn-ghost active" data-filter="all">All</button>
+                    <button class="btn btn-ghost" data-filter="buy">Buy</button>
+                    <button class="btn btn-ghost" data-filter="hold">Hold</button>
+                    <button class="btn btn-ghost" data-filter="sell">Sell</button>
+                </div>
+            </div>
+
+            <!-- Stock grid -->
+            <div class="stock-grid" id="stockGrid">
+                <!-- Injected by StockCard.js -->
+            </div>
+        </div>
+
+        <!-- ── News Section ──────────────────────────────────────── -->
+        <div class="section hidden" id="newsSection">
+            <div class="section-header">
+                <div class="section-title">
+                    <span class="section-title-icon">📰</span>
+                    Latest News
+                    <span class="section-count" id="newsCount"></span>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <span class="filter-label">Page:</span>
+                    <div class="pagination" id="newsPagination"></div>
+                </div>
+            </div>
+
+            <div class="news-grid" id="newsGrid">
+                <!-- Injected by NewsCard.js -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ── Footer ────────────────────────────────────────────── -->
+    <footer class="footer">
+        <p>
+            Built with ♥ by <span>Sameer</span> &nbsp;·&nbsp;
+            Powered by <span>Alpha Vantage</span> &amp; <span>NewsAPI</span> &nbsp;·&nbsp;
+            <span>SignalX v1.0</span>
+        </p>
+    </footer>
+
+    <!-- ── Favourites Panel ───────────────────────────────────── -->
+    <aside class="fav-panel" id="favPanel">
+        <div class="fav-panel-header">
+            <span class="fav-panel-title">★ Your Favourites</span>
+            <button class="btn-icon" id="closeFavPanel">✕</button>
+        </div>
+        <div class="fav-panel-body" id="favPanelBody">
+            <!-- Injected by storageService.js -->
+        </div>
+    </aside>
+
+    <!-- ── Toast ─────────────────────────────────────────────── -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ── Scripts (order matters) ───────────────────────────── -->
+    <script src="config.js"></script>
+    <script src="src/utils/debounce.js"></script>
+    <script src="src/utils/formatters.js"></script>
+    <script src="src/utils/filters.js"></script>
+    <script src="src/services/decisionEngine.js"></script>
+    <script src="src/services/storageService.js"></script>
+    <script src="src/api/stockApi.js"></script>
+    <script src="src/api/newsApi.js"></script>
+    <script src="src/components/Loader.js"></script>
+    <script src="src/components/DecisionBadge.js"></script>
+    <script src="src/components/StockCard.js"></script>
+    <script src="src/components/NewsCard.js"></script>
+    <script src="src/components/Navbar.js"></script>
+    <script src="src/components/SearchBar.js"></script>
+    <script src="src/app.js"></script>
+</body>
+
+</html>
