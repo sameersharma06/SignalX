@@ -2,6 +2,10 @@
 
 > Read the Signal. Not the noise.
 
+## 🚀 Live Demo
+👉 [View SignalX Live](https://signal-x-taupe.vercel.app/)
+
+
 SignalX is a real-time stock market web application that helps users
 analyse stocks and get simple **Buy / Hold / Sell** signals based on
 live market data and key indicators.
@@ -163,7 +167,7 @@ No build tools or npm required. ✅
 | 🏁 M1     | Project setup + README            | ✅ Done |
 | 🌐 M2     | API Integration + Responsive UI   | ✅ Done |
 | ⚙️ M3     | Search, Filter, Sort, Dark Mode   | ✅ Done |
-| 🚀 M4     | Deployment + Final cleanup        | 🔄 Pending |
+| 🚀 M4     | Deployment + Final cleanup        | ✅ Done |
 
 ---
 
